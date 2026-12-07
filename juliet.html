@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Will You Be My Girlfriend?</title>
+  <style>
+    :root {
+      --bg-start: #ffffff;
+      --bg-gifts: #ffeef3;
+      --card-bg: #ffffff;
+      --text-main: #222222;
+      --text-muted: #666666;
+      --accent-pink: #ff5c8a;
+      --accent-pink-dark: #e04370;
+      --yes-green: #27ae60;
+      --yes-green-hover: #219150;
+      --no-red: #e74c3c;
+      --no-red-hover: #c0392b;
+      --shadow-soft: 0 12px 32px rgba(255, 92, 138, 0.14);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      min-height: 100vh;
+      background: var(--bg-start);
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      overflow-x: hidden;
+      transition: background-color 0.65s ease;
+    }
+
+    body.gifts-theme {
+      background: radial-gradient(circle at top, #fff6f9 0%, var(--bg-gifts) 100%);
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 920px;
+      min-height: 540px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .screen {
+      width: 100%;
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      animation: fadeSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    @keyframes fadeSlideIn {
+      from {
+        opacity: 0;
+        transform: translateY(16px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* Character animation */
+    .character-box {
+      width: 148px;
+      height: 148px;
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: floatGentle 2.6s ease-in-out infinite;
+    }
+
+    .character-box svg {
+      width: 100%;
+      height: 100%;
+      overflow: visible;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-7px); }
+    }
+
+    @keyframes popShake {
+      0% { transform: scale(1) rotate(0deg); }
+      25% { transform: scale(1.06) rotate(-3deg); }
+      50% { transform: scale(0.97) rotate(3deg); }
+      75% { transform: scale(1.03) rotate(-1.5deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+
+    .shake-anim {
+      animation: popShake 0.36s ease;
+    }
+
+    .question-title {
+      font-size: clamp(1.6rem, 3.6vw, 2.45rem);
+      font-weight: 700;
+      margin-bottom: 28px;
+      transition: all 0.25s ease;
+    }
+
+    .question-title.teasing {
+      color: #d6336c;
+    }
+
+    .buttons-row {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+      min-height: 130px;
+      width: 100%;
+    }
+
+    .btn {
+      border: none;
+      border-radius: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+      transition:
+        padding 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        font-size 0.28s cubic-bezier(0.34, 1.56, 0.64, 1),
+        transform 0.18s ease,
+        background-color 0.2s ease,
+        opacity 0.25s ease;
+      user-select: none;
+    }
+
+    .btn:active {
+      transform: scale(0.95);
+    }
+
+    #yesBtn {
+      background-color: var(--yes-green);
+      padding: 15px 38px;
+      font-size: 1.15rem;
+      max-width: 92vw;
+    }
+
+    #yesBtn:hover {
+      background-color: var(--yes-green-hover);
+      transform: translateY(-2px);
+    }
+
+    #noBtn {
+      background-color: var(--no-red);
+      padding: 15px 34px;
+      font-size: 1.15rem;
+    }
+
+    #noBtn:hover {
+      background-color: var(--no-red-hover);
+      transform: translateY(-2px);
+    }
+
+    /* Gift Hub */
+    .gifts-heading {
+      font-size: clamp(1.7rem, 3.5vw, 2.3rem);
+      color: #c92a5d;
+      margin-bottom: 28px;
+      font-weight: 800;
+    }
+
+    .gifts-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(170px, 1fr));
+      gap: 24px;
+      width: 100%;
+      max-width: 720px;
+    }
+
+    @media (max-width: 620px) {
+      .gifts-grid {
+        grid-template-columns: 1fr;
+        max-width: 300px;
+      }
+    }
+
+    .gift-card {
+      background: var(--card-bg);
+      border: 2px solid #ffd6e2;
+      border-radius: 22px;
+      padding: 28px 18px;
+      cursor: pointer;
+      box-shadow: var(--shadow-soft);
+      transition: transform 0.28s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.28s ease, border-color 0.25s ease;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gift-card:hover {
+      transform: translateY(-8px) scale(1.02);
+      border-color: var(--accent-pink);
+      box-shadow: 0 18px 36px rgba(255, 92, 138, 0.24);
+    }
+
+    .gift-card svg {
+      width: 84px;
+      height: 84px;
+      transition: transform 0.3s ease;
+    }
+
+    .gift-card:hover svg {
+      transform: rotate(-4deg) scale(1.06);
+    }
+
+    .gift-label {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: var(--accent-pink-dark);
+    }
+
+    /* Sub-pages */
+    .subpage-card {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.92);
+      backdrop-filter: blur(8px);
+      border: 2px solid #ffd6e2;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: var(--shadow-soft);
+    }
+
+    .subpage-title {
+      font-size: 1.65rem;
+      color: #c92a5d;
+      margin-bottom: 22px;
+      font-weight: 700;
+    }
+
+    .back-btn {
+      margin-top: 26px;
+      background: var(--accent-pink);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 11px 28px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(255, 92, 138, 0.3);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .back-btn:hover {
+      background: var(--accent-pink-dark);
+      transform: translateY(-2px);
+    }
+
+    /* Gift 1: Captured Memories */
+    .memories-layout {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    @media (max-width: 720px) {
+      .memories-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .side-polaroids {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      align-items: center;
+    }
+
+    .polaroid {
+      background: #fff;
+      padding: 10px 10px 26px;
+      border-radius: 8px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.1);
+      width: 190px;
+      transition: transform 0.25s ease;
+    }
+
+    .polaroid:hover {
+      transform: scale(1.04) rotate(0deg) !important;
+    }
+
+    .polaroid.tilt-left { transform: rotate(-3deg); }
+    .polaroid.tilt-right { transform: rotate(3deg); }
+
+    .polaroid img {
+      width: 100%;
+      height: 115px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+
+    .polaroid-caption {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 8px;
+      font-style: italic;
+    }
+
+    .film-strip {
+      background: #1f1f24;
+      padding: 14px 12px;
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
+    }
+
+    .film-strip img {
+      width: 132px;
+      height: 76px;
+      object-fit: cover;
+      border-radius: 4px;
+      display: block;
+    }
+
+    /* Gift 2: Song & Vinyl */
+    .song-layout {
+      display: grid;
+      grid-template-columns: 240px 1fr;
+      gap: 28px;
+      align-items: center;
+    }
+
+    @media (max-width: 700px) {
+      .song-layout {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+    }
+
+    .vinyl-record {
+      width: 210px;
+      height: 210px;
+      border-radius: 50%;
+      background:
+        repeating-radial-gradient(
+          circle at center,
+          #18181b 0px,
+          #18181b 3px,
+          #2b2b30 4px,
+          #18181b 6px
+        );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.25);
+      animation: spinVinyl 7s linear infinite;
+      animation-play-state: paused;
+    }
+
+    .vinyl-record.playing {
+      animation-play-state: running;
+    }
+
+    @keyframes spinVinyl {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .vinyl-label {
+      width: 74px;
+      height: 74px;
+      border-radius: 50%;
+      background: #ffb3c6;
+      color: #5c162e;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.72rem;
+      text-align: center;
+      padding: 6px;
+      border: 3px solid #fff;
+    }
+
+    .player-panel {
+      background: #fff5f8;
+      border: 1px solid #ffd1df;
+      border-radius: 18px;
+      padding: 20px;
+      text-align: left;
+    }
+
+    .song-meta {
+      margin-bottom: 14px;
+    }
+
+    .song-title {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #222;
+    }
+
+    .song-artist {
+      font-size: 0.95rem;
+      color: var(--accent-pink-dark);
+      font-weight: 600;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .play-toggle-btn {
+      background: var(--accent-pink);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .video-embed-wrap {
+      position: relative;
+      width: 100%;
+      padding-top: 52%;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #111;
+    }
+
+    .video-embed-wrap iframe {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      border: 0;
+    }
+
+    /* Gift 3: Love Letter */
+    .letter-card {
+      position: relative;
+      max-width: 620px;
+      margin: 0 auto;
+      background: #fffdfd;
+      border: 2px solid #ffc2d4;
+      border-radius: 18px;
+      padding: 36px 32px;
+      text-align: left;
+      box-shadow: 0 14px 30px rgba(224, 67, 112, 0.12);
+      overflow: hidden;
+    }
+
+    .kiss-accent {
+      position: absolute;
+      font-size: 1.5rem;
+      opacity: 0.75;
+      pointer-events: none;
+    }
+
+    .kiss-tl { top: 10px; left: 14px; transform: rotate(-15deg); }
+    .kiss-tr { top: 10px; right: 14px; transform: rotate(15deg); }
+    .kiss-bl { bottom: 10px; left: 14px; transform: rotate(12deg); }
+    .kiss-br { bottom: 10px; right: 14px; transform: rotate(-12deg); }
+
+    .letter-greeting {
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: #c92a5d;
+      margin-bottom: 16px;
+    }
+
+    .letter-body p {
+      line-height: 1.72;
+      color: #333;
+      margin-bottom: 14px;
+      font-size: 1rem;
+    }
+
+    .letter-signoff {
+      margin-top: 20px;
+      font-style: italic;
+      font-weight: 600;
+      color: #c92a5d;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- SCREEN 1: QUESTION -->
+    <section id="questionScreen" class="screen active">
+      <div id="characterBox" class="character-box">
+        <!-- SVG updates dynamically per stage -->
+      </div>
+      <h1 id="questionTitle" class="question-title">Will you be my girlfriend? ❤️</h1>
+      <div class="buttons-row">
+        <button id="yesBtn" class="btn" type="button">YES</button>
+        <button id="noBtn" class="btn" type="button">NO</button>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: GIFT HUB -->
+    <section id="giftsScreen" class="screen">
+      <div class="character-box">
+        <svg viewBox="0 0 120 120">
+          <path d="M28 50 L24 22 L44 36 Q60 32 76 36 L96 22 L92 50 Q102 68 90 86 Q60 100 30 86 Q18 68 28 50 Z" fill="#fff" stroke="#222" stroke-width="3.5" stroke-linejoin="round"/>
+          <circle cx="46" cy="58" r="4" fill="#222"/>
+          <circle cx="74" cy="58" r="4" fill="#222"/>
+          <path d="M54 66 Q60 72 66 66" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+          <path d="M60 88 C42 74, 38 58, 52 54 C57 53, 60 57, 60 59 C60 57, 63 53, 68 54 C82 58, 78 74, 60 88 Z" fill="#ff5c8a" stroke="#d6336c" stroke-width="2"/>
+        </svg>
+      </div>
+      <h2 class="gifts-heading">I knew you'd say yes 💕</h2>
+
+      <div class="gifts-grid">
+        <button class="gift-card" type="button" data-target="memoriesScreen">
+          <svg viewBox="0 0 100 100">
+            <rect x="16" y="38" width="68" height="46" rx="8" fill="#ff8fab" stroke="#c92a5d" stroke-width="3"/>
+            <rect x="12" y="26" width="76" height="16" rx="6" fill="#ffb3c6" stroke="#c92a5d" stroke-width="3"/>
+            <rect x="44" y="26" width="12" height="58" fill="#fff"/>
+            <path d="M50 26 C40 12, 24 16, 30 26 C34 32, 45 29, 50 26 Z" fill="#ff4d6d"/>
+            <path d="M50 26 C60 12, 76 16, 70 26 C66 32, 55 29, 50 26 Z" fill="#ff4d6d"/>
+          </svg>
+          <span class="gift-label">GIFT 1</span>
+        </button>
+
+        <button class="gift-card" type="button" data-target="songScreen">
+          <svg viewBox="0 0 100 100">
+            <rect x="16" y="38" width="68" height="46" rx="8" fill="#ff8fab" stroke="#c92a5d" stroke-width="3"/>
+            <rect x="12" y="26" width="76" height="16" rx="6" fill="#ffb3c6" stroke="#c92a5d" stroke-width="3"/>
+            <rect x="44" y="26" width="12" height="58" fill="#fff"/>
+            <path d="M50 26 C40 12, 24 16, 30 26 C34 32, 45 29, 50 26 Z" fill="#ff4d6d"/>
+            <path d="M50 26 C60 12, 76 16, 70 26 C66 32, 55 29, 50 26 Z" fill="#ff4d6d"/>
+          </svg>
+          <span class="gift-label">GIFT 2</span>
+        </button>
+
+        <button class="gift-card" type="button" data-target="letterScreen">
+          <svg viewBox="0 0 100 100">
+            <rect x="16" y="38" width="68" height="46" rx="8" fill="#ff8fab" stroke="#c92a5d" stroke-width="3"/>
+            <rect x="12" y="26" width="76" height="16" rx="6" fill="#ffb3c6" stroke="#c92a5d" stroke-width="3"/>
+            <rect x="44" y="26" width="12" height="58" fill="#fff"/>
+            <path d="M50 26 C40 12, 24 16, 30 26 C34 32, 45 29, 50 26 Z" fill="#ff4d6d"/>
+            <path d="M50 26 C60 12, 76 16, 70 26 C66 32, 55 29, 50 26 Z" fill="#ff4d6d"/>
+          </svg>
+          <span class="gift-label">GIFT 3</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- GIFT 1: CAPTURED MEMORIES -->
+    <section id="memoriesScreen" class="screen">
+      <div class="subpage-card">
+        <h2 class="subpage-title">💕My baby's pretty😝</h2>
+        <div class="memories-layout">
+          <div class="side-polaroids">
+            <div class="polaroid tilt-left">
+              <img src="1.jpeg" alt="Memory 1" />
+              <div class="polaroid-caption">💕</div>
+            </div>
+            <div class="polaroid tilt-right">
+              <img src="2.jpeg" alt="Memory 2" />
+              <div class="polaroid-caption">💫 </div>
+            </div>
+          </div>
+
+          <div class="film-strip">
+            <img src="3.jpeg" alt="Strip 1" />
+            <img src="4.jpeg" alt="Strip 2" />
+            <img src="5.jpeg " alt="Strip 3" />
+          </div>
+
+          <div class="side-polaroids">
+            <div class="polaroid tilt-right">
+              <img src="6.jpeg" alt="Memory 3" />
+              <div class="polaroid-caption">💗</div>
+            </div>
+            <div class="polaroid tilt-left">
+              <img src="7.jpeg" alt="Memory 4" />
+              <div class="polaroid-caption">❤️</div>
+            </div> 
+          </div>
+        </div>
+        <button class="back-btn" type="button" data-target="giftsScreen">Go back</button>
+      </div>
+    </section>
+
+   <!-- GIFT 2: SONG PLAYER -->
+<section id="songScreen" class="screen">
+    <div class="subpage-card">
+      <h2 class="subpage-title">A song that reminds me of us</h2>
+      <div class="song-layout">
+        <div id="vinylRecord" class="vinyl-record">
+          <div class="vinyl-label">NOW PLAYING</div>
+        </div>
+  
+        <div class="player-panel">
+          <div class="song-meta">
+            <div class="song-title">Nitafanyaje</div>
+            <div class="song-artist">Ywaya Tajiri</div>
+          </div>
+          <div class="player-controls">
+            <button id="toggleSpinBtn" class="play-toggle-btn" type="button">Spin Vinyl</button>
+            <span id="vinylStatus" style="font-size: 0.9rem; color: #666;">Click to spin record</span>
+          </div>
+          <div class="video-embed-wrap">
+            <iframe
+              width="560"
+              height="315"
+              src="https://www.youtube.com/embed/ZbZraHCbEDw?si=1MorWdtLYisYjFfP"
+              title="YouTube video player"
+              frameborder="0"
+              allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+              referrerpolicy="strict-origin-when-cross-origin"
+              allowfullscreen
+            ></iframe>
+          </div>
+        </div>
+      </div>
+      <button class="back-btn" type="button" data-target="giftsScreen">BACK</button>
+    </div>
+  </section>
+
+    <!-- GIFT 3: LOVE LETTER -->
+    <section id="letterScreen" class="screen">
+      <div class="subpage-card">
+        <div class="letter-card">
+          <span class="kiss-accent kiss-tl">💋</span>
+          <span class="kiss-accent kiss-tr">💋</span>
+          <span class="kiss-accent kiss-bl">💋</span>
+          <span class="kiss-accent kiss-br">💋</span>
+
+          <div class="letter-greeting">Dear Love💕,</div>
+          <div class="letter-body">
+            <p>
+        
+            <p>
+               
+
+               Juliet❤️💫, today is all about you, and I just want you to know how deeply, endlessly grateful I am to have you in my life 💕. From the very moment you walked into my world, everything felt warmer, brighter, and filled with a kind of magic I never knew I was missing 🌸. Even the simplest, most ordinary days turn into my favorite memories just because I get to spend them laughing, talking, calling and chatting with you 🥰.
+                
+                Loving you feels like coming home after a long day 🏡❤️. In the quiet moments and the loud ones, through every laugh, late-night conversation, and comfortable silence, you give my heart a peace I have never felt anywhere else 🥺💖. Your calls, voice lights up my worst days, your kindness inspires me, and just being your man makes me feel like the luckiest person in the world ✨.
+                
+                No matter where life takes us or what tomorrow brings, I want you to always remember how deeply I love you, Juma—how much I cherish every little detail about you, and how proud, grateful, and blessed I feel every single day to call you mine 🌹💞. Here is to all the memories we have made and a lifetime of beautiful moments still ahead of us 🥂❤️.Goodnight pookie‼️💍
+                
+                I love you 💖.
+            </p>
+          </div>
+          <div class="letter-signoff">Your man😝</div>
+        </div>
+        <button class="back-btn" type="button" data-target="giftsScreen">Go back</button>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const noStages = [
+      {
+        message: "Wait... are you sure? 🙄",
+        yesPadV: 22,
+        yesPadH: 54,
+        yesFont: 1.45,
+        noPadV: 12,
+        noPadH: 24,
+        noFont: 0.95,
+        mood: "shy"
+      },
+      {
+        message: "nah that's not right...",
+        yesPadV: 30,
+        yesPadH: 76,
+        yesFont: 1.8,
+        noPadV: 9,
+        noPadH: 18,
+        noFont: 0.8,
+        mood: "bashful"
+      },
+      {
+        message: "be serious...",
+        yesPadV: 40,
+        yesPadH: 110,
+        yesFont: 2.2,
+        noPadV: 6,
+        noPadH: 12,
+        noFont: 0.65,
+        mood: "pleading"
+      },
+      {
+        message: "okay now you're just playing...",
+        yesPadV: 52,
+        yesPadH: 145,
+        yesFont: 2.6,
+        noPadV: 4,
+        noPadH: 8,
+        noFont: 0.5,
+        mood: "happy"
+      }
+    ];
+
+    let noClickCount = 0;
+
+    const characterBox = document.getElementById("characterBox");
+    const questionTitle = document.getElementById("questionTitle");
+    const yesBtn = document.getElementById("yesBtn");
+    const noBtn = document.getElementById("noBtn");
+    const vinylRecord = document.getElementById("vinylRecord");
+    const toggleSpinBtn = document.getElementById("toggleSpinBtn");
+    const vinylStatus = document.getElementById("vinylStatus");
+
+    function renderCharacter(mood = "default") {
+      if (mood === "shy" || mood === "bashful") {
+        characterBox.innerHTML = `
+          <svg viewBox="0 0 120 120">
+            <path d="M28 50 L24 22 L44 36 Q60 32 76 36 L96 22 L92 50 Q102 68 90 86 Q60 100 30 86 Q18 68 28 50 Z" fill="#fff" stroke="#222" stroke-width="3.5" stroke-linejoin="round"/>
+            <ellipse cx="42" cy="64" rx="7" ry="4" fill="#ff8fab" opacity="0.65"/>
+            <ellipse cx="78" cy="64" rx="7" ry="4" fill="#ff8fab" opacity="0.65"/>
+            <path d="M40 56 Q46 52 52 56" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+            <path d="M68 56 Q74 52 80 56" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+            <path d="M36 68 Q48 54 60 66 Q72 54 84 68" fill="#ffe5ec" stroke="#222" stroke-width="2.5" stroke-linecap="round"/>
+          </svg>
+        `;
+      } else if (mood === "pleading") {
+        characterBox.innerHTML = `
+          <svg viewBox="0 0 120 120">
+            <path d="M28 50 L24 22 L44 36 Q60 32 76 36 L96 22 L92 50 Q102 68 90 86 Q60 100 30 86 Q18 68 28 50 Z" fill="#fff" stroke="#222" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="46" cy="58" r="5.5" fill="#222"/>
+            <circle cx="74" cy="58" r="5.5" fill="#222"/>
+            <circle cx="44" cy="56" r="2" fill="#fff"/>
+            <circle cx="72" cy="56" r="2" fill="#fff"/>
+            <path d="M54 70 Q60 65 66 70" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `;
+      } else {
+        characterBox.innerHTML = `
+          <svg viewBox="0 0 120 120">
+            <path d="M28 50 L24 22 L44 36 Q60 32 76 36 L96 22 L92 50 Q102 68 90 86 Q60 100 30 86 Q18 68 28 50 Z" fill="#fff" stroke="#222" stroke-width="3.5" stroke-linejoin="round"/>
+            <circle cx="46" cy="58" r="4" fill="#222"/>
+            <circle cx="74" cy="58" r="4" fill="#222"/>
+            <ellipse cx="40" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity="0.55"/>
+            <ellipse cx="80" cy="64" rx="6" ry="3.5" fill="#ff8fab" opacity="0.55"/>
+            <path d="M53 66 Q60 73 67 66" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>
+          </svg>
+        `;
+      }
+      characterBox.classList.remove("shake-anim");
+      void characterBox.offsetWidth;
+      characterBox.classList.add("shake-anim");
+    }
+
+    function showScreen(screenId) {
+      document.querySelectorAll(".screen").forEach((sec) => {
+        sec.classList.remove("active");
+      });
+      const target = document.getElementById(screenId);
+      if (target) {
+        target.classList.add("active");
+      }
+      if (screenId !== "questionScreen") {
+        document.body.classList.add("gifts-theme");
+      }
+    }
+
+    noBtn.addEventListener("click", () => {
+      const stage = noStages[Math.min(noClickCount, noStages.length - 1)];
+      noClickCount++;
+
+      questionTitle.textContent = stage.message;
+      questionTitle.classList.add("teasing");
+
+      yesBtn.style.padding = `${stage.yesPadV}px ${stage.yesPadH}px`;
+      yesBtn.style.fontSize = `${stage.yesFont}rem`;
+
+      noBtn.style.padding = `${stage.noPadV}px ${stage.noPadH}px`;
+      noBtn.style.fontSize = `${stage.noFont}rem`;
+
+      if (noClickCount > noStages.length + 1) {
+        noBtn.style.opacity = "0.35";
+      }
+
+      renderCharacter(stage.mood);
+    });
+
+    yesBtn.addEventListener("click", () => {
+      showScreen("giftsScreen");
+    });
+
+    document.querySelectorAll("[data-target]").forEach((el) => {
+      el.addEventListener("click", () => {
+        showScreen(el.getAttribute("data-target"));
+      });
+    });
+
+    toggleSpinBtn.addEventListener("click", () => {
+      const isPlaying = vinylRecord.classList.toggle("playing");
+      toggleSpinBtn.textContent = isPlaying ? "Pause Vinyl" : "Spin Vinyl";
+      vinylStatus.textContent = isPlaying ? "Now spinning..." : "Paused";
+    });
+
+    renderCharacter("default");
+  </script>
+</body>
+</html>
